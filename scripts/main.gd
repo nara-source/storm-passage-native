@@ -988,11 +988,15 @@ func _build_player_ship(ship_id: String) -> void:
 	smoke_particles.emitting = false
 	ship_root.add_child(smoke_particles)
 	# Kapten + kru NPC di dek
-	var cap := _spawn_character(ship_root, Vector3(0, deck_height, float(spec.length) * 0.28),
+	var walk_y := deck_height
+	if spec["class"] in ["Kontainer", "Pesiar", "Feri"]:
+		walk_y += clampf(float(spec.length) * 0.085, 6.0, 16.0)
+	var cap := _spawn_character(ship_root, Vector3(0, walk_y, float(spec.length) * 0.34),
 		180.0, "character-male-a")
 	captain = cap.node
 	captain_anim = cap.anim
-	captain_local = Vector3(0, deck_height, float(spec.length) * 0.28)
+	captain_local = Vector3(0, walk_y, float(spec.length) * 0.34)
+	captain.set_meta("walk_y", walk_y)
 	captain_on_ship = true
 	var crew_models := ["character-female-a", "character-worker", "character-male-c"]
 	for i in 3:
@@ -2126,7 +2130,7 @@ func _update_character(dt: float) -> void:
 		var half_b := float(sim.spec.beam) * 0.44
 		captain_local.x = clampf(captain_local.x, -half_b, half_b)
 		captain_local.z = clampf(captain_local.z, -half_l, half_l)
-		captain_local.y = deck_height
+		captain_local.y = float(captain.get_meta("walk_y", deck_height))
 		captain_yaw = atan2(move.x, move.z)
 		_play_anim(captain_anim, "sprint" if running else "walk")
 	else:
