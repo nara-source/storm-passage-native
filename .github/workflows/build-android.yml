@@ -79,11 +79,11 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
 
-      - name: Tes logika
-        run: /tmp/Godot_v4.5.2-stable_linux.x86_64 --headless --path . --script tests/run_tests.gd
-
       - name: Impor aset
         run: /tmp/Godot_v4.5.2-stable_linux.x86_64 --headless --import --path . || true
+
+      - name: Tes logika
+        run: /tmp/Godot_v4.5.2-stable_linux.x86_64 --headless --path . --script tests/run_tests.gd
 
       - name: Ekspor APK release
         env:
