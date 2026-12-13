@@ -160,17 +160,34 @@ public final class LogicTest {
         check("berlayar bebas selesai via Keluar",
                 free.sim.mode.equals("ended") && free.sim.end != null);
 
-        // Kamera POV nakhoda lebar
+        // Kamera POV nakhoda kembali semula: FOV rasa awal ±52°
         Engine cam = new Engine(5);
         cam.startMission("rescue", Catalog.SHIPS[0], Rules.BADAI, true);
         Engine.CameraPose pose = cam.cameraPose(
                 ShipLayoutEye.eye(), 2.1);
-        check("FOV kabin lebar 75-82 (" + pose.fov + ")",
-                pose.fov >= 75 && pose.fov <= 82);
+        check("FOV kabin semula 50-54 (" + pose.fov + ")",
+                pose.fov >= 50 && pose.fov <= 54);
+        check("bridgeFov default 52", cam.bridgeFov == Engine.BRIDGE_FOV
+                && Engine.BRIDGE_FOV == 52);
         cam.zoom(-0.5);
-        check("pinch zoom teropong menyempit", cam.bridgeFov < 78);
+        check("pinch zoom teropong menyempit", cam.bridgeFov < 52);
         cam.zoom(2);
-        check("zoom kabin clamp <=82", cam.bridgeFov <= 82);
+        check("zoom kabin clamp <=64", cam.bridgeFov <= 64);
+        cam.togglePov();
+        cam.togglePov();
+        check("reset POV mengembalikan FOV 52 + arah pandang",
+                cam.bridgeFov == 52 && cam.lookYaw == 0);
+
+        // Tuas gas tunggal: fraksi posisi -> detent snap, STOP di tengah
+        check("tuas bawah = Mundur Penuh", Rules.telegraphIndexForFrac(0) == 0);
+        check("tuas atas = Maju Penuh", Rules.telegraphIndexForFrac(1) == 7);
+        check("tuas tengah = Stop", Rules.telegraphIndexForFrac(3.0 / 7)
+                == Rules.TELEGRAPH_STOP);
+        check("tuas snap detent terdekat", Rules.telegraphIndexForFrac(0.8) == 6
+                && Rules.telegraphIndexForFrac(0.72) == 5);
+        check("tuas fraksi di luar rentang ter-clamp",
+                Rules.telegraphIndexForFrac(-1) == 0
+                        && Rules.telegraphIndexForFrac(2) == 7);
 
         System.out.println("LogicTest: " + passed + " lolos, " + failed + " gagal");
         if (failed > 0) System.exit(1);

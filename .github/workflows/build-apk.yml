@@ -47,6 +47,12 @@ jobs:
             exit 1
           fi
           echo "OK: tidak ada android/webkit/WebView di APK."
+          echo "== Aset file di APK =="
+          unzip -l build/storm-passage.apk | grep -E "assets/(thumbs|textures|images|shaders|geo)/" | head -80
+          for f in assets/textures/foam.jpg assets/textures/metal.jpg assets/textures/sky.jpg assets/textures/spray.jpg assets/shaders/sky.frag.glsl assets/shaders/ocean.frag.glsl assets/shaders/mesh.frag.glsl assets/thumbs/ship-patrol.jpg assets/thumbs/mission-rescue.jpg; do
+            unzip -l build/storm-passage.apk "$f" > /dev/null || { echo "ERROR aset hilang: $f" >&2; exit 1; }
+          done
+          echo "OK: tekstur/shader/thumbnail file asli ada di APK."
 
       - name: Upload artifact APK
         uses: actions/upload-artifact@v4
@@ -55,21 +61,21 @@ jobs:
           path: build/storm-passage.apk
           if-no-files-found: error
 
-      - name: Terbitkan GitHub Release v1.0.0
+      - name: Terbitkan GitHub Release v1.1.0
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="Storm Passage native Android v1.0.0 — Java + OpenGL ES 3.0, bukan WebView.
+          NOTES="Storm Passage native Android v1.1.0 — Java + OpenGL ES 3.0, bukan WebView.
 
           Unduh storm-passage.apk di bawah, lalu install di HP Android (izinkan install dari sumber tidak dikenal bila diminta). Landscape, Android 8.0+ (API 26+), OpenGL ES 3.0.
 
-          Dashboard Kapten native (Misi/Galangan/Profil), 6 kapal, 6 misi, POV ruang nakhoda lebar, telegraph gas menetap, joystick hanya belok."
-          if gh release view v1.0.0 > /dev/null 2>&1; then
-            gh release upload v1.0.0 build/storm-passage.apk --clobber
-            gh release edit v1.0.0 --notes "$NOTES"
+          Dashboard lobi bergambar (hero kapal besar + carousel kapal + kartu misi bergambar), HUD minimal dengan satu tuas gas kapal asli, POV ruang nakhoda kembali 52 derajat, tekstur + shader asli web dibundel sebagai file di APK dan disampling sungguhan. 6 kapal, 6 misi, joystick hanya belok."
+          if gh release view v1.1.0 > /dev/null 2>&1; then
+            gh release upload v1.1.0 build/storm-passage.apk --clobber
+            gh release edit v1.1.0 --notes "$NOTES"
           else
-            gh release create v1.0.0 build/storm-passage.apk \
-              --title "Storm Passage Native v1.0.0" --notes "$NOTES"
+            gh release create v1.1.0 build/storm-passage.apk \
+              --title "Storm Passage Native v1.1.0" --notes "$NOTES"
           fi
-          gh release view v1.0.0 --json url,assets
+          gh release view v1.1.0 --json url,assets

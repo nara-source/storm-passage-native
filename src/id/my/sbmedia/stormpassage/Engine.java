@@ -21,8 +21,9 @@ public final class Engine {
     public boolean bridgePov = false;
     public double lookYaw = 0, lookPitch = -0.02;
     public double chaseYaw = 0.623, chaseTilt = 0.093, chaseRange = 18.65;
-    /** FOV vertikal POV nakhoda: lebar (keluhan user pandangan terlalu kecil). */
-    public double bridgeFov = 78;
+    /** FOV vertikal POV nakhoda: rasa awal ±52° (pelebaran 78° dibatalkan user). */
+    public static final double BRIDGE_FOV = 52;
+    public double bridgeFov = BRIDGE_FOV;
     public double blend = 0; // 0 chase, 1 bridge
     private double curLookYaw = 0, curLookPitch = -0.02;
     private double curChaseYaw = 0.623, curChaseTilt = 0.093, curChaseRange = 18.65;
@@ -63,7 +64,7 @@ public final class Engine {
         blend = startBridge ? 1 : 0;
         lookYaw = 0; lookPitch = -0.02;
         curLookYaw = 0; curLookPitch = -0.02;
-        bridgeFov = 78;
+        bridgeFov = BRIDGE_FOV;
         chaseYaw = 0.623; chaseTilt = 0.093; chaseRange = 18.65;
         curChaseYaw = chaseYaw; curChaseTilt = chaseTilt; curChaseRange = chaseRange;
         trackHeading = sim.vessel.heading;
@@ -73,7 +74,7 @@ public final class Engine {
 
     public void togglePov() {
         bridgePov = !bridgePov;
-        if (bridgePov) { lookYaw = 0; lookPitch = -0.02; }
+        if (bridgePov) { lookYaw = 0; lookPitch = -0.02; bridgeFov = BRIDGE_FOV; }
     }
 
     public void pan(double dx, double dy) {
@@ -89,7 +90,7 @@ public final class Engine {
     /** delta > 0 = zoom out (pinch menyempit / scroll turun). */
     public void zoom(double delta) {
         if (bridgePov) {
-            bridgeFov = Rules.clamp(bridgeFov * Math.exp(Rules.clamp(delta, -1, 1) * 0.55), 40, 82);
+            bridgeFov = Rules.clamp(bridgeFov * Math.exp(Rules.clamp(delta, -1, 1) * 0.55), 30, 64);
         } else {
             chaseRange = Rules.clamp(chaseRange * Math.exp(Rules.clamp(delta, -1, 1)), 8.8, 55);
         }
@@ -157,7 +158,7 @@ public final class Engine {
     }
 
     /**
-     * Pose kamera: chase luar + POV nakhoda lebar, dibaur halus.
+     * Pose kamera: chase luar + POV nakhoda ±52°, dibaur halus.
      * eye = titik mata kapal terpilih (layout interior asli).
      */
     public CameraPose cameraPose(double[] eye, double aspect) {
@@ -198,9 +199,9 @@ public final class Engine {
             pose.fov = baseFov;
             return pose;
         }
-        // --- bridge: mata lebih tinggi & mundur sedikit agar konsol rendah
-        // dan pandangan lebar (perbaikan keluhan user), FOV 78° default. ---
-        double[] eyeWorld = v.local(eye[0], eye[1] + 0.14, eye[2] + 0.30);
+        // --- bridge: titik mata/konsol seperti semula sebelum pelebaran,
+        // FOV nakhoda ±52° (pinch zoom 30-64°, reset saat masuk POV). ---
+        double[] eyeWorld = v.local(eye[0], eye[1], eye[2]);
         double shake = v.impact * 0.035;
         if (shake > 0.002) {
             eyeWorld[1] += Math.sin(time * 47) * shake;

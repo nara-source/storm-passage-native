@@ -228,6 +228,11 @@ public final class Rules {
         return (int) clamp(index + Integer.signum(direction), 0, TELEGRAPH_THRUST.length - 1);
     }
 
+    /** Posisi tuas tunggal 0 (bawah/Mundur Penuh) .. 1 (atas/Maju Penuh) -> detent snap. */
+    public static int telegraphIndexForFrac(double frac) {
+        return (int) Math.round(clamp(frac, 0, 1) * (TELEGRAPH_THRUST.length - 1));
+    }
+
     public static double telegraphThrust(int index) {
         return TELEGRAPH_THRUST[(int) clamp(index, 0, TELEGRAPH_THRUST.length - 1)];
     }
