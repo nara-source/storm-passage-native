@@ -1,124 +1,100 @@
-# Storm Passage — Aplikasi Android Native
+# Storm Passage v2.0.0
 
-Game kapal badai **native Android**: Java + OpenGL ES 3.0 (`GLSurfaceView`),
-dashboard Android Views asli. **Bukan WebView** — tidak ada
-`android.webkit`, Capacitor, Cordova, atau React Native di source maupun APK.
+Game kapal 3D realistis Android native (Godot 4.5.2, Compatibility renderer),
+Bahasa Indonesia. Bukan WebView. Pembangunan ulang total dari v1: kapal
+berskala nyata dan berbeda pekerjaan, dunia kepulauan bernama yang berfungsi,
+misi beralur kerja, kemudi roda putar melingkar dengan inersia belok.
 
-Geometri 6 kapal + interior ruang nakhoda + properti, laut FFT
-(swell/chop/ripple) + gelombang raksasa, fisika kapal, aturan 6 misi,
-**tekstur asli web** (`foam/metal/sky/spray.jpg` + cover + storm-horizon),
-**thumbnail render asli** 6 kapal + 6 misi, dan **shader `.glsl`** memakai
-ulang karya asli **Storm Passage oleh Heldeneye** (lisensi MIT, lihat
-[LICENSE](LICENSE)) yang sama dengan versi web-nya. Semua aset itu
-dibundel **sebagai file apa adanya di APK** (`assets/thumbs/`,
-`assets/textures/`, `assets/images/`, `assets/shaders/`, `assets/geo/`)
-dan dipakai sungguhan saat runtime — shader dimuat dari file `.glsl`,
-tekstur di-decode dari file JPEG lalu disampling di shader (busa laut,
-langit, finish baja kapal, mask spray), bukan diganti warna polos/kode
-reka ulang.
+## Isi game
 
-## Unduh & install
+- **Armada 18 kapal / 9 kelas**: patroli ×3, SAR ×2, trawler ×2, tunda ×2,
+  feri ×2, kontainer ×2 (120 m & 170 m), riset ×2, yacht ×2, pesiar besar
+  195 m. Panjang/lebar/draft/kecepatan knot/kapasitas/harga berbeda nyata.
+  Modal awal profil baru **90.000 koin** (cukup mencoba hampir semua kapal;
+  pesiar terbesar termahal). Mode **Berlayar Bebas**: koin tak terbatas,
+  bahan bakar & perbaikan gratis.
+- **Kemudi roda bundar berputar melingkar** mengikuti sudut jari mengelilingi
+  pusat, batas ±2,5 putaran, rudder proporsional ±35°, tombol tengah 0°,
+  roda HUD dan roda kayu kabin berputar visual. **Inersia belok**: rate of
+  turn dibangun bertahap dengan jeda sesuai panjang kapal, heading tertinggal,
+  berhenti belok perlu kemudi lawan, heel di belokan, kecepatan turun di
+  belokan tajam. SAR responsif; kontainer/pesiar sangat lambat radius besar.
+  Indikator rudder angle + rate of turn.
+- **Tuas telegraph kapal asli** satu tuas di kanan, menetap, detent,
+  label aktif pill kecil. HUD kecil di tepi, notifikasi pill, lobi pelabuhan
+  hidup dengan hero kapal 3D + carousel bergambar render asli + kartu misi
+  bergambar + chart nautika + prakiraan cuaca.
+- **POV kabin FOV 52°** dan **bridge berbeda per kelas** (ukuran, warna,
+  konsol/layar radar/kompas/radio/kursi/sofa dari props asli Poly Haven).
+- **Kepulauan Arus 7 pulau**: Tanjung Arus (hub/galangan/pasar/BBM),
+  Pulau Karang (nelayan), Pulau Sembilan (feri/wisata), Pulau Besi
+  (industri/kontainer), Pulau Suar (mercusuar/SAR), Pulau Rimba (desa hutan),
+  Pulau Vulkan (gunung api/riset/rig). Pelabuhan, dermaga, crane berputar,
+  kontainer, mercusuar berputar, vegetasi, pantai, karang, alur pelampung
+  merah-hijau berkedip, air dangkal/kandas menurut draft.
+- **Siklus hari-malam + cuaca berubah** (cerah/berawan/angin/hujan/kabut/
+  badai) dengan prakiraan, HDRI langit Poly Haven, lampu navigasi/pelabuhan.
+- **Animasi**: ombak shader, wake, prop wash + baling-baling berputar,
+  spray haluan, asap cerobong, hujan, radar berputar, crane slew,
+  bendera berkibar, camar mengepak, paus muncul-tenggelam, lampu berkedip.
+- **Audio asli**: ambience laut/pelabuhan, mesin diesel per kelas/RPM,
+  klakson/sirene, camar, hujan/guntur, jingle menu; volume musik/efek/radio
+  terpisah + subtitle radio.
+- **Karakter kapten** berjalan (idle/walk/sprint) di dek, mode
+  Kemudi ↔ Karakter, kru NPC bekerja di dek, NPC pelabuhan berjalan.
+- **13 misi beralur kerja**: antar obat/logistik, periksa kapal, mayday
+  rescue, trawl jaring, tunda & salvage, feri terjadwal, kontainer antar
+  pelabuhan, survei sonar/ROV, wisata paus foto, suplai rig, berlayar bebas.
+  Waktu misi dihitung dari jarak/kecepatan + margin longgar (tidak ada misi
+  mustahil). Ekonomi bayaran−BBM−perbaikan+bonus waktu, reputasi, simpan
+  progres & checkpoint pelabuhan, tutorial kemudi putar/tuas/sandar/karakter.
 
-1. Buka halaman **Releases** repo ini, unduh `storm-passage.apk`
-   (release terbaru `v1.1.0`; `v1.0.0` tetap tersedia).
-2. Buka berkas APK di HP Android. Bila diminta, izinkan
-   "install dari sumber tidak dikenal" untuk aplikasi Files/browser kamu.
-3. Install, lalu buka **Storm Passage**. Putar HP ke landscape.
+## Aset asli & lisensi
 
-Syarat: Android 8.0+ (API 26+), GPU OpenGL ES 3.0.
-APK ditandatangani debug keystore khusus aplikasi ini (`debug.keystore`,
-kata sandi standar `android`) agar update berikutnya bisa dipasang menimpa
-versi lama tanpa uninstall.
+Semua model/tekstur/audio adalah aset asli berlisensi bebas — **bukan aset
+buatan kode/AI/game orang**: Kenney (CC0), Poly Haven (CC0), ambientCG (CC0),
+OpenGameArt (CC0), Wikimedia Commons (CC0/domain publik), dan suara mesin
+**Work With Sounds / Torsten Nilsson (CC BY 4.0, wajib atribusi)**.
+Lihat [ATTRIBUTION.md](ATTRIBUTION.md) dan layar Kredit Aset di game.
+Basis kapal stylized di-reskin tekstur PBR asli + props fotorealistik dan
+diskalakan ke meter nyata agar kontras ukuran terasa.
 
-## Fitur
+## Strategi repo & build
 
-- **Dashboard lobi game bergambar** landscape: hero gambar kapal terpilih
-  **besar** (thumbnail render asli), carousel/strip 6 kapal bergambar
-  (nama + harga/status + statistik ringkas; ketuk kapal mengganti hero,
-  detail, dan tombol Beli/Pakai besar), kartu misi bergambar thumbnail
-  misi (kesulitan/hadiah/syarat kapal bergambar thumbnail kapal + tombol
-  Main besar), koin + pengaturan ringkas di tepi, rekor, kualitas grafis,
-  kamera awal, suara, petir, kesulitan. Profil persisten
-  (SharedPreferences), ekonomi tidak berubah.
-- **6 kapal** dengan harga & statistik sama seperti web: Kapal Patroli (0),
-  Trawler Nelayan (450), Speedboat SAR (950), Kapal Tunda (1700),
-  Kapal Kontainer (3200), Kapal Riset Pemecah Es (5200). Koin awal 200.
-- **6 misi playable**: Operasi Mercusuar Mati (selamatkan 3 sekoci,
-  celah karang), Peta Reruntuhan (sonar 5 anomali), Muatan Samudra
-  (wajib kapal kontainer), Tarik Pulang (wajib kapal tunda),
-  Serum Terakhir (slalom 8 gerbang), Berlayar Bebas (salvage).
-  Hadiah, skor, dan peringkat sama seperti web.
-- **POV ruang nakhoda kembali semula**: FOV vertikal ±52° seperti rasa
-  awal (pinch zoom 30–64°, reset saat masuk POV), titik mata/konsol
-  asli, interior hidup — roda kemudi, tuas telegraph, jarum
-  kecepatan/RPM, wiper — plus kamera luar (chase).
-- **HUD minimal**: satu tuas gas kapal asli di rel ramping kanan
-  (handle+stem digeser naik-turun, snap detent, STOP terasa di tengah,
-  tanpa daftar label tingkat — label aktif pill kecil memudar), ikon
-  bulat kecil jeda/POV/sonar di tepi atas (keluar lewat menu jeda),
-  gauge bar tipis tanpa blok latar, objektif satu baris memudar,
-  timer/progres/kompas/kecepatan satu baris kecil, joystick kecil hanya
-  belok, peringatan gelombang pill kecil.
-- **Laut badai**: spektrum FFT tiga pita + gelombang raksasa yang sama
-  dengan web, langit dari tekstur `sky.jpg` asli, busa dari `foam.jpg`,
-  finish kapal dari `metal.jpg`, spray dari `spray.jpg`, petir, hujan
-  partikel.
-- **Audio prosedural** (AudioTrack): angin, hujan, dengung mesin, guntur.
-- Fullscreen immersive, layar tetap menyala saat main, aman notch/safe-area,
-  tombol Back: misi → jeda, dashboard → keluar, jeda otomatis saat
-  aplikasi ke background.
+Aset hasil olahan ratusan MB **tidak di-commit** (`.gitignore: assets/`).
+Workflow GitHub Actions mengunduh aset dari sumber resmi
+(`tools/download_assets.py`), memilih/menurunkan resolusi subset yang dipakai
+(`tools/prepare_assets.py`: tekstur kapal/terrain 2K, props 1K, HDRI 2K/1K,
+kompresi lossy + mipmaps; encoder ETC2 terlalu berat untuk RAM VM/CI), menjalankan tes logika, lalu mengekspor APK arm64 dengan
+Godot 4.5.2. Tag `v*` menerbitkan GitHub Release berisi APK.
 
-Keterbatasan jujur dibanding web: belum ada shadow map dek, refraksi
-paus/ubur-ubur/reruntuhan, dan post-processing film web (shader depth/
-film itu tidak dibundel karena pass-nya belum ada di native). Tekstur,
-shader utama, aturan, angka, dan geometri kapal sama dengan web.
-
-## Kontrol
-
-- **Joystick kiri**: hanya berbelok (kemudi). Lepas = kembali tengah.
-- **Satu tuas gas kanan**: geser handle naik-turun di rel ramping; tuas
-  menetap (snap) di detent 8 tingkat (Mundur Penuh … Maju Penuh, STOP
-  di tengah), kapal jalan terus tanpa ditahan. Berangkat di Maju Pelan.
-  Label tingkat hanya muncul sebagai pill kecil saat digeser.
-- **Seret layar**: menoleh (POV kabin) / mengorbit (kamera luar).
-- **Pinch**: zoom kamera luar / teropong POV kabin.
-- **Ikon bulat kecil tepi atas**: jeda (keluar lewat menu jeda), POV
-  kabin/luar (ikon mata), sonar (misi menjelajah) / keluar (berlayar
-  bebas).
-- Keyboard (bila ada): W/S telegraph, X Stop, A/D kemudi, C POV, Q sonar,
-  Space jeda.
-
-## Build
-
-Tanpa Gradle — `aapt2 + javac + d8 + zipalign + apksigner`:
+Build lokal:
 
 ```bash
-bash test.sh    # unit test logika murni di JVM
-bash build.sh   # hasil: build/storm-passage.apk
+python3 tools/download_assets.py   # unduh sumber resmi ke ~/workspace/storm-passage-v2-assets
+python3 tools/prepare_assets.py    # pilih + downscale ke assets/
+godot --headless --import --path .
+godot --headless --path . --script tests/run_tests.gd
+godot --headless --path . --export-release Android build/StormPassage-v2.0.0.apk
+tools/screenshot.sh lobby fleet storm cabin_big cabin_small deck port
 ```
 
-`build.sh` mencari toolchain dari `JAVA_HOME` + `ANDROID_HOME`
-(CI) atau `~/workspace/tools/jdk` + `~/workspace/tools/android-sdk`
-(lokal), butuh JDK 17, platform android-34, build-tools 34.0.0.
+## Skill yang dipakai
 
-GitHub Actions (`.github/workflows/build-apk.yml`) menjalankan test +
-build yang sama pada tiap push ke `main`, mengunggah artifact, dan
-menerbitkan Release `v1.1.0` berisi `storm-passage.apk` (v1.0.0 tetap ada).
+reference-first-product-rebuild (audit v1 vs referensi sebelum edit),
+interactive-3d-web & shader-glsl (laut/terrain shader, instancing hemat),
+threejs-animation/improve-animations/review-animations/animation-vocabulary
+(easing kamera, ROT meluruh, animasi karakter), redesign-existing-projects/
+frontend-design/high-end-visual-design/design-review (lobi hero, HUD kecil,
+tipografi & hierarki), character-design-continuity (kapten/kru konsisten),
+performance-optimization (LOD kualitas adaptif, skala resolusi 0.85, partikel
+terbatas), sound-design-foley/mc-sound-design/audio-mixing-mastering
+(layer ambience/mesin/radio, volume terpisah), thumbnail-design
+(kartu carousel satu fokus kapal terbaca di mobile).
 
-### Ekspor ulang geometri dari repo web
+## Batas jujur
 
-Aset `assets/geo/*.spg` diekspor dari kode web Storm Passage
-(Three.js/Yard) dengan:
-
-```bash
-node tools/export-geometry.mjs [path-repo-web] [folder-output]
-# default: ../storm-passage -> assets/geo
-```
-
-Format biner ringkas `SPG1`: posisi/normal/albedo/surface
-(roughness, metalness, lit) + indeks, sama seperti atribut Yard web.
-
-## Atribusi
-
-Storm Passage asli © 2026 Heldeneye, lisensi MIT (lihat LICENSE).
-Versi native Android ini adalah port dari karya tersebut.
+Belum diuji di HP fisik pengguna; performa bergantung perangkat (kualitas
+adaptif + skala resolusi membantu). Model kapal modern fotorealistik CC0
+memang langka — basis stylized + reskin PBR adalah jalan sah terbaik yang
+tersedia; sebagian interior/eksterior disederhanakan demi performa mobile.
